@@ -1,0 +1,359 @@
+
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font-sans)}
+  .hdr{padding:1.5rem 0 1rem;border-bottom:0.5px solid var(--color-border-tertiary)}
+  .hdr h1{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+  .hdr p{font-size:13px;color:var(--color-text-secondary);margin-top:4px}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin:1rem 0 0.5rem}
+  .leg-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--color-text-secondary)}
+  .leg-dot{width:10px;height:10px;border-radius:50%}
+  .phase-row{display:grid;grid-template-columns:110px 1fr;gap:0;margin-bottom:2px;position:relative}
+  .phase-label{font-size:11px;font-weight:500;color:var(--color-text-secondary);padding:10px 12px 10px 0;text-align:right;line-height:1.3;border-right:2px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:flex-end}
+  .days-row{display:flex;gap:4px;padding:8px 0 8px 12px;flex-wrap:nowrap;overflow-x:hidden}
+  .day-card{flex:0 0 auto;border-radius:8px;padding:8px 10px;cursor:pointer;border:1.5px solid transparent;transition:transform .15s,border-color .15s,box-shadow .15s;position:relative;min-width:90px;max-width:110px}
+  .day-card:hover{transform:translateY(-2px)}
+  .day-card.active{border-color:var(--color-border-info) !important}
+  .day-num{font-size:10px;font-weight:500;letter-spacing:.05em;margin-bottom:3px}
+  .day-title{font-size:11px;font-weight:500;line-height:1.35;color:var(--color-text-primary)}
+  .day-tag{font-size:10px;margin-top:4px;padding:1px 5px;border-radius:4px;display:inline-block}
+
+  .c-cloud .day-card{background:#E6F1FB;border-color:#B5D4F4}
+  .c-cloud .day-num{color:#185FA5}
+  .c-cloud .day-tag{background:#B5D4F4;color:#0C447C}
+  .c-aws .day-card{background:#EAF3DE;border-color:#C0DD97}
+  .c-aws .day-num{color:#3B6D11}
+  .c-aws .day-tag{background:#C0DD97;color:#27500A}
+  .c-deep .day-card{background:#EEEDFE;border-color:#CECBF6}
+  .c-deep .day-num{color:#534AB7}
+  .c-deep .day-tag{background:#CECBF6;color:#3C3489}
+  .c-sec .day-card{background:#FAEEDA;border-color:#FAC775}
+  .c-sec .day-num{color:#854F0B}
+  .c-sec .day-tag{background:#FAC775;color:#633806}
+  .c-final .day-card{background:#FAECE7;border-color:#F5C4B3}
+  .c-final .day-num{color:#993C1D}
+  .c-final .day-tag{background:#F5C4B3;color:#712B13}
+
+  @media (prefers-color-scheme:dark){
+    .c-cloud .day-card{background:#042C53;border-color:#185FA5}
+    .c-cloud .day-num{color:#85B7EB}
+    .c-cloud .day-tag{background:#0C447C;color:#B5D4F4}
+    .c-aws .day-card{background:#173404;border-color:#3B6D11}
+    .c-aws .day-num{color:#97C459}
+    .c-aws .day-tag{background:#27500A;color:#C0DD97}
+    .c-deep .day-card{background:#26215C;border-color:#534AB7}
+    .c-deep .day-num{color:#AFA9EC}
+    .c-deep .day-tag{background:#3C3489;color:#CECBF6}
+    .c-sec .day-card{background:#412402;border-color:#854F0B}
+    .c-sec .day-num{color:#EF9F27}
+    .c-sec .day-tag{background:#633806;color:#FAC775}
+    .c-final .day-card{background:#4A1B0C;border-color:#993C1D}
+    .c-final .day-num{color:#F0997B}
+    .c-final .day-tag{background:#712B13;color:#F5C4B3}
+  }
+
+  .detail-panel{margin-top:12px;border-radius:10px;border:0.5px solid var(--color-border-tertiary);padding:16px 18px;background:var(--color-background-secondary);display:none}
+  .detail-panel.show{display:block}
+  .dp-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+  .dp-title{font-size:15px;font-weight:500;color:var(--color-text-primary)}
+  .dp-day{font-size:12px;color:var(--color-text-secondary);margin-top:2px}
+  .dp-close{cursor:pointer;font-size:18px;color:var(--color-text-secondary);line-height:1;padding:0 0 0 8px}
+  .dp-sections{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:500px){.dp-sections{grid-template-columns:1fr}}
+  .dp-section h3{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--color-text-secondary);margin-bottom:6px}
+  .dp-section ul{list-style:none;padding:0}
+  .dp-section li{font-size:12px;color:var(--color-text-primary);padding:3px 0;display:flex;align-items:flex-start;gap:5px;line-height:1.4}
+  .dp-section li::before{content:"›";color:var(--color-text-secondary);flex-shrink:0}
+  .dp-ref{margin-top:10px}
+  .dp-ref a{font-size:11px;color:var(--color-text-info);text-decoration:none;display:block;padding:2px 0}
+  .dp-ref a:hover{text-decoration:underline}
+  .dp-lab{margin-top:10px;padding:8px 10px;border-radius:6px;background:var(--color-background-info);border:0.5px solid var(--color-border-info)}
+  .dp-lab h3{font-size:11px;font-weight:500;color:var(--color-text-info);margin-bottom:4px}
+  .dp-lab p{font-size:12px;color:var(--color-text-primary);line-height:1.5}
+  .timeline-connector{position:absolute;left:112px;top:0;bottom:0;width:2px;background:var(--color-border-tertiary);z-index:0;pointer-events:none}
+  .phase-label .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-left:8px;border:2px solid var(--color-background-primary)}
+  .hint{font-size:11px;color:var(--color-text-secondary);margin:8px 0 0;text-align:center}
+</style>
+
+<div class="hdr">
+  <h1>Cloud → AWS → Blue Team Roadmap</h1>
+  <p>30-day structured learning path · Click any day card to see topics, resources & hands-on lab</p>
+</div>
+
+<div class="legend">
+  <span class="leg-item"><span class="leg-dot" style="background:#378ADD"></span> Cloud Foundations</span>
+  <span class="leg-item"><span class="leg-dot" style="background:#639922"></span> AWS Core Services</span>
+  <span class="leg-item"><span class="leg-dot" style="background:#7F77DD"></span> AWS Deep Dive</span>
+  <span class="leg-item"><span class="leg-dot" style="background:#BA7517"></span> Security / Blue Team</span>
+  <span class="leg-item"><span class="leg-dot" style="background:#D85A30"></span> Capstone & Certs</span>
+</div>
+
+<div id="timeline"></div>
+<div class="hint">↑ Tap any card to expand details</div>
+<div id="detail-panel" class="detail-panel"></div>
+
+<script>
+const phases = [
+  {
+    label:"Phase 1\nCloud\nFoundations\n(Days 1–4)",
+    cls:"c-cloud",
+    days:[
+      {
+        day:1, title:"Cloud 101 + Why Cloud?", tag:"Concept",
+        topics:["What is cloud computing","On-prem vs Cloud vs Hybrid","IaaS / PaaS / SaaS explained","Cloud deployment models","CapEx vs OpEx"],
+        lab:"Draw a 3-tier architecture (web, app, DB) on paper and map each tier to a cloud service type (IaaS/PaaS/SaaS).",
+        refs:[["AWS Cloud Concepts (free)","https://explore.skillbuilder.aws/learn/course/external/view/elearning/134/aws-cloud-practitioner-essentials"],["Cloud Computing Basics – Coursera (free audit)","https://www.coursera.org/learn/cloud-computing"]]
+      },
+      {
+        day:2, title:"Cloud Architecture Patterns", tag:"Concept",
+        topics:["High availability & fault tolerance","Scalability: vertical vs horizontal","Elasticity & auto-scaling","Loose coupling & microservices","Shared responsibility model"],
+        lab:"Identify a real app (e.g. Netflix) and map each architecture pattern to a feature you use daily.",
+        refs:[["AWS Well-Architected Framework","https://aws.amazon.com/architecture/well-architected/"],["6 Pillars of Well-Architected","https://docs.aws.amazon.com/wellarchitected/latest/framework/the-pillars-of-the-framework.html"]]
+      },
+      {
+        day:3, title:"Networking Essentials", tag:"Networking",
+        topics:["IP addressing & CIDR","DNS basics (how domain resolution works)","HTTP/HTTPS, TCP/UDP","Firewalls & security groups","CDN & caching concepts"],
+        lab:"Use `nslookup` and `traceroute` on 3 different websites. Note the hops. What do the IPs tell you?",
+        refs:[["Networking fundamentals – TryHackMe","https://tryhackme.com/room/introtonetworking"],["Julia Evans Networking Zine (free)","https://jvns.ca/networking-zine.pdf"]]
+      },
+      {
+        day:4, title:"Linux + CLI Survival", tag:"Linux",
+        topics:["Directory navigation & file ops","Permissions: chmod, chown","Process management: ps, kill","SSH key-based login","Package management: apt/yum"],
+        lab:"On any Linux machine (or EC2 free tier): create a user, set permissions on a file, and SSH into it using a key pair.",
+        refs:[["OverTheWire: Bandit (gamified Linux CLI)","https://overthewire.org/wargames/bandit/"],["Linux basics – TryHackMe","https://tryhackme.com/room/linux1"]]
+      },
+    ]
+  },
+  {
+    label:"Phase 2\nAWS Core\n(Days 5–14)",
+    cls:"c-aws",
+    days:[
+      {
+        day:5, title:"AWS Global Infra + IAM", tag:"IAM",
+        topics:["Regions, AZs, Edge Locations","IAM: users, groups, roles, policies","Principle of least privilege","MFA & password policies","AWS CLI setup"],
+        lab:"Create an IAM user with read-only S3 access. Try to write to S3 — it should fail. Confirm via CLI.",
+        refs:[["IAM Getting Started","https://docs.aws.amazon.com/IAM/latest/UserGuide/getting-started.html"],["IAM Policy Simulator","https://policysim.aws.amazon.com/"]]
+      },
+      {
+        day:6, title:"EC2 – Virtual Machines", tag:"Compute",
+        topics:["EC2 instance types & families","AMIs & launch templates","Security groups as firewalls","Key pairs & SSH","Elastic IPs & pricing"],
+        lab:"Launch a t2.micro EC2 (free tier). SSH in, install nginx, and serve 'Hello Cloud' on port 80.",
+        refs:[["EC2 User Guide","https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/"],["EC2 Pricing","https://aws.amazon.com/ec2/pricing/"]]
+      },
+      {
+        day:7, title:"S3 – Object Storage", tag:"Storage",
+        topics:["Buckets, objects & keys","Storage classes (Standard, IA, Glacier)","S3 versioning & lifecycle policies","Bucket policies vs ACLs","Static website hosting on S3"],
+        lab:"Host a static HTML page on S3. Enable versioning, upload 2 versions, and restore v1.",
+        refs:[["S3 User Guide","https://docs.aws.amazon.com/AmazonS3/latest/userguide/"],["S3 Storage Classes","https://aws.amazon.com/s3/storage-classes/"]]
+      },
+      {
+        day:8, title:"VPC – Virtual Networking", tag:"Network",
+        topics:["VPC, subnets (public/private)","Internet Gateway & NAT Gateway","Route tables explained","NACLs vs Security Groups","VPC peering basics"],
+        lab:"Build a VPC with 1 public + 1 private subnet. Launch EC2 in each. Confirm the private one can't reach the internet.",
+        refs:[["VPC User Guide","https://docs.aws.amazon.com/vpc/latest/userguide/"],["VPC Flow Logs","https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html"]]
+      },
+      {
+        day:9, title:"RDS & Databases", tag:"Database",
+        topics:["RDS: managed relational DB","Multi-AZ vs Read Replicas","Aurora vs standard RDS","DynamoDB: NoSQL key-value","ElastiCache for caching"],
+        lab:"Launch RDS MySQL (free tier). Connect via EC2 in same VPC, create a table, insert 3 rows.",
+        refs:[["RDS Getting Started","https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_GettingStarted.html"],["DynamoDB Developer Guide","https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/"]]
+      },
+      {
+        day:10, title:"ELB + Auto Scaling", tag:"HA",
+        topics:["Load balancer types: ALB, NLB, CLB","Target groups & health checks","Auto Scaling Groups (ASG)","Launch configurations","CloudWatch alarms to trigger scaling"],
+        lab:"Create an ALB with 2 EC2 targets. Terminate one instance — confirm ALB routes to the healthy one.",
+        refs:[["ELB User Guide","https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/"],["Auto Scaling User Guide","https://docs.aws.amazon.com/autoscaling/ec2/userguide/"]]
+      },
+      {
+        day:11, title:"Route 53 + CloudFront", tag:"DNS/CDN",
+        topics:["Route 53: hosted zones, record types","Routing policies: simple, failover, geo","CloudFront distributions","Origins, behaviors & cache policies","ACM: SSL/TLS certificates"],
+        lab:"Point a free domain (Freenom or similar) to your S3 static site via Route 53. Add HTTPS with ACM.",
+        refs:[["Route 53 Developer Guide","https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/"],["CloudFront Developer Guide","https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/"]]
+      },
+      {
+        day:12, title:"Lambda + Serverless", tag:"Serverless",
+        topics:["FaaS: functions-as-a-service","Lambda triggers: S3, API GW, SQS","Cold starts & execution model","IAM roles for Lambda","API Gateway basics"],
+        lab:"Build a Lambda that reads an S3 file when uploaded and logs the filename to CloudWatch.",
+        refs:[["Lambda Developer Guide","https://docs.aws.amazon.com/lambda/latest/dg/"],["Serverless patterns","https://serverlessland.com/patterns"]]
+      },
+      {
+        day:13, title:"CloudWatch + Logging", tag:"Observability",
+        topics:["CloudWatch Metrics & Alarms","CloudWatch Logs & Log Groups","AWS CloudTrail (API audit trail)","VPC Flow Logs","Dashboard creation"],
+        lab:"Enable CloudTrail in your account. Trigger 3 events (create bucket, launch EC2, delete file). Find them in CloudTrail.",
+        refs:[["CloudWatch User Guide","https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/"],["CloudTrail User Guide","https://docs.aws.amazon.com/awscloudtrail/latest/userguide/"]]
+      },
+      {
+        day:14, title:"Week 2 Mini-Project", tag:"Project",
+        topics:["Deploy a 3-tier web app","EC2 (app) + RDS (DB) + ALB (frontend)","IAM roles with least privilege","CloudWatch alarm on CPU","Document your architecture"],
+        lab:"Draw and deploy: ALB → EC2 Auto Scaling Group → RDS (private subnet). Share architecture diagram.",
+        refs:[["AWS Architecture Center","https://aws.amazon.com/architecture/"],["AWS Free Tier usage tracker","https://console.aws.amazon.com/billing/home#/freetier"]]
+      },
+    ]
+  },
+  {
+    label:"Phase 3\nAWS Deep\nDive\n(Days 15–21)",
+    cls:"c-deep",
+    days:[
+      {
+        day:15, title:"Storage Deep Dive", tag:"Storage",
+        topics:["EBS: volumes, snapshots, IOPS","EFS: shared NFS filesystem","S3 Glacier for archival","AWS Backup service","Storage Gateway"],
+        lab:"Attach an EBS volume to EC2, format it, store data. Take a snapshot. Restore it to a new volume.",
+        refs:[["EBS User Guide","https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/AmazonEBS.html"],["EFS User Guide","https://docs.aws.amazon.com/efs/latest/ug/"]]
+      },
+      {
+        day:16, title:"Containers: ECS & EKS", tag:"Containers",
+        topics:["Docker containers primer","ECS: Elastic Container Service","Fargate vs EC2 launch type","ECR: container registry","EKS overview (Kubernetes on AWS)"],
+        lab:"Dockerize a simple Python Flask app. Push to ECR. Deploy as an ECS Fargate task.",
+        refs:[["ECS Developer Guide","https://docs.aws.amazon.com/AmazonECS/latest/developerguide/"],["Docker getting started","https://docs.docker.com/get-started/"]]
+      },
+      {
+        day:17, title:"IaC: CloudFormation & Terraform", tag:"IaC",
+        topics:["What is Infrastructure as Code","CloudFormation: stacks & templates","Terraform: providers & state files","HCL syntax basics","IaC security scanning tools"],
+        lab:"Write a CloudFormation template that creates a VPC + EC2. Deploy it. Then delete the stack cleanly.",
+        refs:[["CloudFormation User Guide","https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/"],["Terraform AWS Tutorial","https://developer.hashicorp.com/terraform/tutorials/aws-get-started"]]
+      },
+      {
+        day:18, title:"SQS, SNS & Event-Driven", tag:"Messaging",
+        topics:["SQS: queue-based decoupling","SNS: pub/sub notifications","SQS vs SNS vs EventBridge","Dead letter queues","Fan-out pattern"],
+        lab:"Create an SNS topic → SQS queue. Publish a message to SNS. Confirm it arrives in SQS.",
+        refs:[["SQS Developer Guide","https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/"],["SNS Developer Guide","https://docs.aws.amazon.com/sns/latest/dg/"]]
+      },
+      {
+        day:19, title:"Cost & Billing Optimization", tag:"FinOps",
+        topics:["AWS Cost Explorer","Budgets & billing alerts","Reserved vs On-Demand vs Spot","Trusted Advisor cost checks","Rightsizing recommendations"],
+        lab:"Set a $10 billing alert. Use Cost Explorer to identify your top 3 cost drivers in free tier.",
+        refs:[["AWS Cost Management","https://docs.aws.amazon.com/cost-management/latest/userguide/"],["Spot Instance Advisor","https://aws.amazon.com/ec2/spot/instance-advisor/"]]
+      },
+      {
+        day:20, title:"AWS CLI & SDK Mastery", tag:"Automation",
+        topics:["AWS CLI profiles & config","CLI commands: s3, ec2, iam, logs","Boto3 (Python SDK) basics","Automating tasks with scripts","AWS SSO & credential management"],
+        lab:"Write a Python boto3 script that lists all EC2 instances and their states. Email results via SES.",
+        refs:[["AWS CLI Reference","https://docs.aws.amazon.com/cli/latest/reference/"],["Boto3 Documentation","https://boto3.amazonaws.com/v1/documentation/api/latest/index.html"]]
+      },
+      {
+        day:21, title:"Week 3 Review + SAA Prep", tag:"Cert Prep",
+        topics:["Review all AWS core services","SAA-C03 exam format overview","Practice question strategies","Identify knowledge gaps","Whizlabs/Udemy practice test"],
+        lab:"Take a 20-question SAA practice test. Review every wrong answer with the official AWS docs.",
+        refs:[["SAA-C03 Exam Guide","https://d1.awsstatic.com/training-and-certification/docs-sa-assoc/AWS-Certified-Solutions-Architect-Associate_Exam-Guide.pdf"],["AWS Skill Builder Practice","https://explore.skillbuilder.aws/learn/course/external/view/elearning/13593/aws-certified-solutions-architect-associate-official-practice-question-set"]]
+      },
+    ]
+  },
+  {
+    label:"Phase 4\nCloud\nSecurity\n(Days 22–28)",
+    cls:"c-sec",
+    days:[
+      {
+        day:22, title:"AWS Security Fundamentals", tag:"Security",
+        topics:["Shared responsibility model (deep dive)","IAM Security: SCPs, permission boundaries","AWS Organizations & accounts","Security Hub overview","AWS Config for compliance"],
+        lab:"Enable Security Hub in free tier. View the default findings. Fix 2 critical IAM findings.",
+        refs:[["AWS Security Hub","https://docs.aws.amazon.com/securityhub/latest/userguide/"],["IAM Best Practices","https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"]]
+      },
+      {
+        day:23, title:"Threat Detection: GuardDuty", tag:"Detection",
+        topics:["GuardDuty: ML-based threat detection","Finding types: Recon, Backdoor, CryptoCurrency","VPC Flow Logs + DNS logs + CloudTrail analysis","Suppression rules","Automated response with EventBridge"],
+        lab:"Enable GuardDuty. Simulate a finding using the GuardDuty 'sample findings' feature. Analyze 3 findings.",
+        refs:[["GuardDuty User Guide","https://docs.aws.amazon.com/guardduty/latest/ug/"],["GuardDuty Finding Types","https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-active.html"]]
+      },
+      {
+        day:24, title:"Incident Response in AWS", tag:"IR",
+        topics:["AWS IR phases: detect, contain, eradicate","Isolating a compromised EC2","Preserving forensic evidence (snapshots)","CloudTrail for forensic timeline","Runbook creation basics"],
+        lab:"Simulate: an EC2 'is compromised'. Create a runbook: isolate it (change SG), snapshot EBS, preserve CloudTrail logs.",
+        refs:[["AWS IR Guide","https://docs.aws.amazon.com/whitepapers/latest/aws-security-incident-response-guide/aws-security-incident-response-guide.html"],["SANS Cloud Forensics","https://sansorg.egnyte.com/dl/RwnN4vVcqP"]]
+      },
+      {
+        day:25, title:"WAF, Shield & DDoS Defense", tag:"Protection",
+        topics:["AWS WAF: web ACLs, rules, rule groups","Common WAF rules: SQLi, XSS, rate limiting","AWS Shield Standard vs Advanced","CloudFront + WAF integration","AWS Firewall Manager"],
+        lab:"Attach a WAF to an ALB. Write a rule blocking requests with 'sqlmap' in the User-Agent header.",
+        refs:[["WAF Developer Guide","https://docs.aws.amazon.com/waf/latest/developerguide/"],["AWS Shield","https://docs.aws.amazon.com/waf/latest/developerguide/shield-chapter.html"]]
+      },
+      {
+        day:26, title:"Secrets, KMS & Encryption", tag:"Encryption",
+        topics:["KMS: Customer Managed Keys (CMK)","Envelope encryption explained","Secrets Manager vs Parameter Store","S3 server-side encryption (SSE)","RDS encryption at rest"],
+        lab:"Store a DB password in Secrets Manager. Retrieve it via Lambda using a KMS-backed CMK. Never hardcode credentials.",
+        refs:[["AWS KMS Developer Guide","https://docs.aws.amazon.com/kms/latest/developerguide/"],["Secrets Manager User Guide","https://docs.aws.amazon.com/secretsmanager/latest/userguide/"]]
+      },
+      {
+        day:27, title:"SIEM: AWS + Splunk/OpenSearch", tag:"SIEM",
+        topics:["What is a SIEM, log aggregation","Ship CloudTrail/VPC logs to OpenSearch","Kibana dashboards for security","Alert rules for suspicious activity","Integrating GuardDuty into SIEM"],
+        lab:"Set up OpenSearch (free tier). Ship CloudTrail logs to it. Build a dashboard showing top IAM activity.",
+        refs:[["OpenSearch Getting Started","https://docs.aws.amazon.com/opensearch-service/latest/developerguide/gsg.html"],["Security Analytics on AWS","https://aws.amazon.com/solutions/implementations/aws-security-hub-automated-response-and-remediation/"]]
+      },
+      {
+        day:28, title:"Compliance & Governance", tag:"Compliance",
+        topics:["CIS AWS Foundations Benchmark","NIST CSF mapped to AWS","AWS Config rules for compliance","Macie for data classification","Systems Manager Patch Manager"],
+        lab:"Enable AWS Config. Apply the 'CIS Level 1' conformance pack. Review failing rules and remediate 2.",
+        refs:[["AWS Config User Guide","https://docs.aws.amazon.com/config/latest/developerguide/"],["CIS AWS Benchmark","https://www.cisecurity.org/benchmark/amazon_web_services"]]
+      },
+    ]
+  },
+  {
+    label:"Phase 5\nCapstone\n(Days 29–30)",
+    cls:"c-final",
+    days:[
+      {
+        day:29, title:"Capstone: Secure Cloud Deployment", tag:"Project",
+        topics:["Deploy a full 3-tier app with security controls","VPC + private subnets + NAT","ALB + WAF + TLS","GuardDuty + CloudTrail + Security Hub","Secrets Manager for all credentials"],
+        lab:"Build: public ALB → private EC2 ASG → private RDS. Add WAF, GuardDuty, CloudTrail, Security Hub. Document threat model.",
+        refs:[["AWS Security Best Practices","https://aws.amazon.com/security/security-resources/"],["Blue Team Labs Online","https://blueteamlabs.online/"]]
+      },
+      {
+        day:30, title:"Certification & Next Steps", tag:"Cert",
+        topics:["AWS CCP (Cloud Practitioner) — take if needed","Target: AWS SAA-C03 + AWS Security Specialty","TryHackMe Blue Team path","SANS SEC488: Cloud Penetration Testing","Build a home lab portfolio"],
+        lab:"Schedule your SAA-C03 exam. Write a 1-page blue team portfolio page listing every lab you completed this month.",
+        refs:[["AWS Certification","https://aws.amazon.com/certification/"],["TryHackMe SOC Level 1","https://tryhackme.com/path/outline/soclevel1"],["AWS Security Specialty","https://aws.amazon.com/certification/certified-security-specialty/"]]
+      },
+    ]
+  }
+];
+
+let active = null;
+
+function render(){
+  const tl = document.getElementById('timeline');
+  tl.innerHTML = '';
+  phases.forEach(ph => {
+    const row = document.createElement('div');
+    row.className = 'phase-row';
+    const lbl = document.createElement('div');
+    lbl.className = 'phase-label';
+    lbl.textContent = ph.label;
+    row.appendChild(lbl);
+    const dr = document.createElement('div');
+    dr.className = 'days-row ' + ph.cls;
+    ph.days.forEach(d => {
+      const card = document.createElement('div');
+      card.className = 'day-card' + (active === d.day ? ' active' : '');
+      card.innerHTML = `<div class="day-num">DAY ${d.day}</div><div class="day-title">${d.title}</div><div class="day-tag">${d.tag}</div>`;
+      card.onclick = () => showDetail(d, ph.cls);
+      dr.appendChild(card);
+    });
+    row.appendChild(dr);
+    tl.appendChild(row);
+  });
+}
+
+function showDetail(d, cls){
+  if(active === d.day){ active=null; document.getElementById('detail-panel').className='detail-panel'; render(); return; }
+  active = d.day;
+  render();
+  const dp = document.getElementById('detail-panel');
+  const refsHtml = d.refs.map(r=>`<a href="${r[1]}" target="_blank">${r[0]} ↗</a>`).join('');
+  const topicsHtml = d.topics.map(t=>`<li>${t}</li>`).join('');
+  dp.innerHTML = `
+    <div class="dp-header">
+      <div><div class="dp-title">${d.title}</div><div class="dp-day">Day ${d.day} · ${d.tag}</div></div>
+      <div class="dp-close" onclick="closeDetail()">×</div>
+    </div>
+    <div class="dp-sections">
+      <div class="dp-section"><h3>Topics to Study</h3><ul>${topicsHtml}</ul></div>
+      <div class="dp-ref dp-section"><h3>Reference Links</h3>${refsHtml}</div>
+    </div>
+    <div class="dp-lab"><h3>🔬 Hands-On Lab</h3><p>${d.lab}</p></div>`;
+  dp.className = 'detail-panel show';
+  dp.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function closeDetail(){ active=null; document.getElementById('detail-panel').className='detail-panel'; render(); }
+
+render();
+</script>
