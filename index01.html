@@ -1,0 +1,855 @@
+
+<style>
+:root {
+  --bg-dark: #1e1e1e;
+  --bg-card: #252525;
+  --bg-hover: #2d2d2d;
+  --border-subtle: #3d3d3d;
+  --text-primary: #e8e8e8;
+  --text-secondary: #b0b0b0;
+  --text-tertiary: #808080;
+  --blue-accent: #3B8BD4;
+  --green-accent: #1D9E75;
+  --purple-accent: #9F77DD;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { 
+  font-family: var(--font-sans, sans-serif);
+  background: var(--bg-dark);
+  color: var(--text-primary);
+}
+
+.header { 
+  padding: 1.5rem 1.5rem 0.5rem;
+  background: var(--bg-dark);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.header h1 { 
+  font-size: 20px; 
+  font-weight: 500; 
+  color: var(--text-primary);
+}
+.header p { 
+  font-size: 13px; 
+  color: var(--text-secondary); 
+  margin-top: 4px; 
+}
+
+.legend { 
+  display: flex; 
+  flex-wrap: wrap; 
+  gap: 10px; 
+  padding: 0.75rem 1.5rem;
+  background: var(--bg-dark);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.legend-item { 
+  display: flex; 
+  align-items: center; 
+  gap: 6px; 
+  font-size: 12px; 
+  color: var(--text-secondary); 
+}
+.legend-dot { 
+  width: 10px; 
+  height: 10px; 
+  border-radius: 3px; 
+  flex-shrink: 0; 
+}
+
+.track-tabs { 
+  display: flex; 
+  gap: 0; 
+  padding: 0 1.5rem; 
+  border-bottom: 1px solid var(--border-subtle); 
+  margin-bottom: 0;
+  background: var(--bg-dark);
+}
+.tab { 
+  padding: 8px 16px; 
+  font-size: 13px; 
+  cursor: pointer; 
+  color: var(--text-secondary); 
+  border-bottom: 2px solid transparent; 
+  transition: all .2s; 
+  white-space: nowrap; 
+}
+.tab.active { 
+  color: var(--text-primary); 
+  border-bottom-color: var(--blue-accent); 
+  font-weight: 500; 
+}
+
+.timeline-container { 
+  padding: 1rem 1.5rem 1.5rem;
+  background: var(--bg-dark);
+}
+
+.phase-label { 
+  font-size: 11px; 
+  font-weight: 500; 
+  text-transform: uppercase; 
+  letter-spacing: 0.08em; 
+  color: var(--text-tertiary); 
+  margin: 1.2rem 0 0.5rem; 
+}
+.phase-label:first-child { margin-top: 0; }
+
+.day-card { 
+  display: grid; 
+  grid-template-columns: 52px 1fr; 
+  gap: 12px; 
+  margin-bottom: 8px; 
+  align-items: start; 
+}
+.day-badge { 
+  display: flex; 
+  flex-direction: column; 
+  align-items: center; 
+  padding-top: 10px; 
+}
+.day-num { 
+  font-size: 11px; 
+  font-weight: 500; 
+  color: var(--text-tertiary); 
+}
+.day-dot { 
+  width: 10px; 
+  height: 10px; 
+  border-radius: 50%; 
+  margin: 4px 0; 
+}
+.day-line { 
+  width: 1px; 
+  background: var(--border-subtle); 
+  flex: 1; 
+  min-height: 16px; 
+}
+
+.card { 
+  background: var(--bg-card); 
+  border: 1px solid var(--border-subtle); 
+  border-radius: 10px; 
+  padding: 12px 14px; 
+  cursor: pointer; 
+  transition: border-color .15s, background-color .15s, box-shadow .15s; 
+}
+.card:hover { 
+  background: var(--bg-hover);
+  border-color: #555; 
+}
+.card.expanded { 
+  background: var(--bg-hover);
+  border-color: #555; 
+}
+
+.card-header { 
+  display: flex; 
+  align-items: flex-start; 
+  gap: 8px; 
+}
+.card-tag { 
+  font-size: 10px; 
+  font-weight: 500; 
+  padding: 3px 8px; 
+  border-radius: 4px; 
+  white-space: nowrap; 
+  flex-shrink: 0; 
+  margin-top: 1px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.card-title { 
+  font-size: 14px; 
+  font-weight: 500; 
+  color: var(--text-primary); 
+  flex: 1; 
+  line-height: 1.4; 
+}
+.card-subtitle { 
+  font-size: 12px; 
+  color: var(--text-secondary); 
+  margin-top: 4px; 
+  line-height: 1.5; 
+}
+.chevron { 
+  font-size: 12px; 
+  color: var(--text-tertiary); 
+  margin-left: auto; 
+  flex-shrink: 0; 
+  transition: transform .2s; 
+  margin-top: 2px; 
+}
+.card.expanded .chevron { 
+  transform: rotate(180deg); 
+}
+
+.card-body { 
+  display: none; 
+  margin-top: 12px; 
+  border-top: 1px solid var(--border-subtle); 
+  padding-top: 12px; 
+}
+.card.expanded .card-body { 
+  display: block; 
+}
+
+.detail-section { 
+  margin-bottom: 10px; 
+}
+.detail-label { 
+  font-size: 11px; 
+  font-weight: 500; 
+  color: var(--text-tertiary); 
+  text-transform: uppercase; 
+  letter-spacing: 0.07em; 
+  margin-bottom: 5px; 
+}
+.detail-item { 
+  font-size: 12px; 
+  color: var(--text-secondary); 
+  line-height: 1.6; 
+  padding-left: 12px; 
+  position: relative; 
+}
+.detail-item::before { 
+  content: "·"; 
+  position: absolute; 
+  left: 3px; 
+  color: var(--text-tertiary); 
+}
+
+.ref-link { 
+  display: inline-flex; 
+  align-items: center; 
+  gap: 4px; 
+  font-size: 12px; 
+  color: #6ba3d4; 
+  text-decoration: none; 
+  margin-right: 10px; 
+  margin-top: 3px; 
+}
+.ref-link:hover { 
+  text-decoration: underline;
+  color: #7bb3e4;
+}
+
+.hands-on-block { 
+  background: rgba(255, 255, 255, 0.05); 
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px; 
+  padding: 10px 12px; 
+  margin-top: 6px; 
+}
+.hands-on-q { 
+  font-size: 12px; 
+  color: var(--text-primary); 
+  font-weight: 500; 
+  margin-bottom: 4px; 
+}
+.hands-on-a { 
+  font-size: 12px; 
+  color: var(--text-secondary); 
+  line-height: 1.6; 
+}
+
+.security-badge { 
+  background: rgba(109, 218, 164, 0.15); 
+  color: #6EDAA4; 
+  font-size: 11px; 
+  padding: 3px 8px; 
+  border-radius: 4px; 
+  display: inline-flex; 
+  align-items: center; 
+  gap: 4px; 
+  margin-top: 6px; 
+}
+
+.week-progress { 
+  display: flex; 
+  gap: 3px; 
+  margin-bottom: 12px; 
+}
+.week-bar { 
+  height: 4px; 
+  flex: 1; 
+  border-radius: 2px; 
+}
+
+.filter-row { 
+  display: flex; 
+  gap: 6px; 
+  padding: 8px 1.5rem; 
+  flex-wrap: wrap;
+  background: var(--bg-dark);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.filter-btn { 
+  font-size: 11px; 
+  padding: 6px 12px; 
+  border-radius: 20px; 
+  border: 1px solid var(--border-subtle); 
+  cursor: pointer; 
+  background: transparent; 
+  color: var(--text-secondary); 
+  transition: all .15s; 
+}
+.filter-btn.active { 
+  background: var(--blue-accent); 
+  color: white;
+  border-color: var(--blue-accent);
+}
+.filter-btn:hover { 
+  background: var(--bg-hover); 
+  color: var(--text-primary);
+  border-color: #555;
+}
+
+.hidden { display: none !important; }
+</style>
+
+<div class="header">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <div>
+      <h1>AWS Cloud → Blue Teamer roadmap</h1>
+      <p>30-day sprint from zero to job-ready. Click any card to expand topics, references, and hands-on tasks.</p>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button onclick="window.location.href='./index.html'" style="padding:8px 14px;border-radius:8px;border:1px solid var(--border-subtle);background:rgba(255,255,255,.05);color:var(--text-secondary);font-weight:600;font-size:12px;cursor:pointer;transition:all .2s">📋 Card View</button>
+      <button onclick="window.location.href='./index01.html'" style="padding:8px 14px;border-radius:8px;border:1px solid var(--blue-accent);background:rgba(59, 139, 212, .3);color:var(--text-primary);font-weight:600;font-size:12px;cursor:pointer;transition:all .2s">📄 Timeline View</button>
+    </div>
+  </div>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#3B8BD4"></div> AWS core</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#1D9E75"></div> Hands-on lab</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#9F77DD"></div> Security / Blue team</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#EF9F27"></div> Project / Capstone</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#888780"></div> Concepts / Theory</div>
+</div>
+
+<div class="filter-row">
+  <button class="filter-btn active" onclick="filterCards('all', this)">All days</button>
+  <button class="filter-btn" onclick="filterCards('cloud', this)">Cloud</button>
+  <button class="filter-btn" onclick="filterCards('security', this)">Security</button>
+  <button class="filter-btn" onclick="filterCards('lab', this)">Labs only</button>
+  <button class="filter-btn" onclick="filterCards('project', this)">Projects</button>
+</div>
+
+<div class="timeline-container" id="timeline"></div>
+
+<script>
+const data = [
+  {
+    phase: "Phase 1 — Cloud fundamentals (Days 1–7)",
+    phaseColor: "#3B8BD4",
+    days: [
+      {
+        day: 1, tag: "CONCEPT", tagColor: "#888780", tagBg: "#F1EFE8",
+        title: "What is Cloud Computing? + AWS Overview",
+        subtitle: "IaaS vs PaaS vs SaaS, shared responsibility model, AWS global infrastructure (regions, AZs, edge)",
+        security: "Shared responsibility model is the #1 blue team concept — know what AWS secures vs what YOU secure.",
+        topics: ["Cloud computing definition & service models", "AWS vs Azure vs GCP differences", "AWS regions, availability zones, edge locations", "AWS Free Tier account creation", "AWS Management Console walkthrough"],
+        refs: [
+          { label: "AWS Cloud Concepts (Official)", url: "https://aws.amazon.com/what-is-cloud-computing/" },
+          { label: "AWS Global Infrastructure", url: "https://aws.amazon.com/about-aws/global-infrastructure/" },
+          { label: "AWS Free Tier", url: "https://aws.amazon.com/free/" }
+        ],
+        handson: { q: "Create a free tier account. Navigate to the AWS console and identify the regions available. How many regions are currently available globally?", a: "As of 2025, AWS has 33+ regions worldwide. In the console, click the region selector (top-right) — count all available regions. Note: some regions require opt-in (like Africa/Cape Town). Also verify your free tier activation via Billing → Free Tier." }
+      },
+      {
+        day: 2, tag: "AWS CORE", tagColor: "#185FA5", tagBg: "#E6F1FB",
+        title: "IAM — Identity & Access Management",
+        subtitle: "Users, groups, roles, policies. The backbone of every AWS deployment.",
+        security: "IAM misconfigurations = #1 cause of AWS breaches. Understand principle of least privilege NOW.",
+        topics: ["IAM users vs groups vs roles", "IAM policies (managed vs inline)", "Principle of least privilege", "MFA setup on root account", "Access keys vs role-based access", "IAM policy simulator"],
+        refs: [
+          { label: "IAM User Guide", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html" },
+          { label: "IAM Policy Examples", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_examples.html" },
+          { label: "AWS IAM Tutorial (FreeCodeCamp)", url: "https://www.freecodecamp.org/news/aws-iam-tutorial/" }
+        ],
+        handson: { q: "Create an IAM user with read-only S3 access. Attach the AmazonS3ReadOnlyAccess managed policy. Then use the IAM Policy Simulator to verify the user cannot call s3:PutObject. What happens when you simulate s3:PutObject?", a: "Go to IAM → Users → Create user (no console access). Permissions tab → Attach policies → AmazonS3ReadOnlyAccess. Then IAM → Policy Simulator → select your user → S3 → s3:PutObject. Result: Denied. This confirms least privilege is working. Also enable MFA on root: IAM dashboard → Add MFA for root account." }
+      },
+      {
+        day: 3, tag: "AWS CORE", tagColor: "#185FA5", tagBg: "#E6F1FB",
+        title: "EC2 — Elastic Compute Cloud",
+        subtitle: "Virtual machines in the cloud: instance types, AMIs, security groups, key pairs.",
+        security: "Every exposed EC2 port is an attack surface. Security groups are your first firewall.",
+        topics: ["EC2 instance types (t2/t3 micro for free tier)", "AMI — Amazon Machine Images", "Security groups (stateful firewalls)", "Key pairs & SSH access", "Elastic IP addresses", "EC2 instance lifecycle (stop/start/terminate)"],
+        refs: [
+          { label: "EC2 Getting Started", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/EC2_GetStarted.html" },
+          { label: "EC2 Instance Types", url: "https://aws.amazon.com/ec2/instance-types/" },
+          { label: "EC2 Security Groups", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-security-groups.html" }
+        ],
+        handson: { q: "Launch a free-tier EC2 instance (Amazon Linux 2023, t2.micro). Create a security group allowing SSH only from YOUR IP. Connect via SSH. What command confirms you're on EC2 and shows instance metadata?", a: "Launch: EC2 → Launch Instance → Amazon Linux 2023 → t2.micro → Create SG: port 22, source = My IP. Download .pem key. Connect: chmod 400 key.pem then ssh -i key.pem ec2-user@<public-ip>. Metadata command: curl http://169.254.169.254/latest/meta-data/instance-id — returns your instance ID. Also try: curl http://169.254.169.254/latest/meta-data/public-ipv4. TERMINATE after to avoid charges." }
+      },
+      {
+        day: 4, tag: "AWS CORE", tagColor: "#185FA5", tagBg: "#E6F1FB",
+        title: "S3 — Simple Storage Service",
+        subtitle: "Object storage: buckets, objects, versioning, policies, encryption.",
+        security: "Misconfigured S3 buckets = most common data breach vector. Public bucket = game over.",
+        topics: ["S3 buckets & objects", "Bucket policies vs ACLs", "S3 versioning", "Server-side encryption (SSE-S3, SSE-KMS)", "S3 Block Public Access", "S3 lifecycle policies", "Static website hosting"],
+        refs: [
+          { label: "S3 Getting Started", url: "https://docs.aws.amazon.com/AmazonS3/latest/gettingstarted/GetStartedWithS3.html" },
+          { label: "S3 Security Best Practices", url: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html" },
+          { label: "S3 Bucket Policies Examples", url: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/example-bucket-policies.html" }
+        ],
+        handson: { q: "Create an S3 bucket with versioning enabled, Block Public Access ON, and SSE-S3 encryption. Upload a file. Then modify it and upload again. How do you access the older version?", a: "S3 → Create bucket (unique name, your region) → Block all public access: ON → Versioning: Enable → Default encryption: SSE-S3. Upload file.txt (v1). Edit file.txt, upload again (v2). To see versions: click the object → Versions tab. Each version has a unique Version ID. To restore v1: click the v1 version ID → Download. IMPORTANT: confirm Bucket Policy tab shows no public policy." }
+      },
+      {
+        day: 5, tag: "AWS CORE", tagColor: "#185FA5", tagBg: "#E6F1FB",
+        title: "VPC — Virtual Private Cloud",
+        subtitle: "Network isolation: subnets, route tables, internet gateway, NAT gateway.",
+        security: "VPC is your network perimeter. Private subnets = resources NOT reachable from internet by default.",
+        topics: ["VPC CIDR blocks", "Public vs private subnets", "Internet Gateway (IGW)", "NAT Gateway vs NAT Instance", "Route tables", "Network ACLs vs Security Groups", "VPC Flow Logs"],
+        refs: [
+          { label: "VPC User Guide", url: "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html" },
+          { label: "VPC Subnets", url: "https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html" },
+          { label: "VPC Security", url: "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-best-practices.html" }
+        ],
+        handson: { q: "Create a custom VPC with CIDR 10.0.0.0/16. Add one public subnet (10.0.1.0/24) and one private subnet (10.0.2.0/24). Attach an Internet Gateway to the public subnet. What is the key difference between Network ACLs and Security Groups?", a: "VPC → Create VPC → 10.0.0.0/16. Create 2 subnets (public: 10.0.1.0/24, private: 10.0.2.0/24). IGW: Create & Attach to VPC. Route table for public subnet: add 0.0.0.0/0 → IGW. Key difference: Security Groups are STATEFUL (return traffic allowed automatically) + operate at instance level. NACLs are STATELESS (must allow inbound AND outbound separately) + operate at subnet level. NACLs can DENY; SGs can only allow." }
+      },
+      {
+        day: 6, tag: "LAB", tagColor: "#0F6E56", tagBg: "#E1F5EE",
+        title: "3-Tier Architecture Lab",
+        subtitle: "Build a web app architecture: Load Balancer → EC2 → RDS in proper network tiers.",
+        security: "Database in a private subnet — never expose RDS publicly. This is architecture as security.",
+        topics: ["Application Load Balancer (ALB)", "Target groups", "RDS in private subnet", "Security group chaining (SG of ALB → SG of EC2 → SG of RDS)", "Bastion host concept"],
+        refs: [
+          { label: "AWS Architecture Center", url: "https://aws.amazon.com/architecture/" },
+          { label: "ALB Getting Started", url: "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/application-load-balancer-getting-started.html" },
+          { label: "RDS Free Tier", url: "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_GettingStarted.CreatingConnecting.MySQL.html" }
+        ],
+        handson: { q: "Using your custom VPC: launch 2 EC2 instances in the public subnet. Create an ALB targeting both. Create an RDS MySQL (free tier, db.t3.micro) in the PRIVATE subnet. The RDS security group should only allow port 3306 from the EC2 security group. How does SG chaining work and why is it better than IP-based rules?", a: "EC2 SG: allow port 80 from ALB SG. RDS SG: allow port 3306 source = EC2's SG ID (not IP address). SG chaining means: instead of specifying IPs in rules, you reference another security group as the source. This is better than IPs because: (1) if EC2 IPs change, the rule stays valid, (2) any new instance added to EC2's SG automatically gets access, (3) scales automatically. Verify: EC2 → try MySQL connection to RDS endpoint from EC2 (not from internet)." }
+      },
+      {
+        day: 7, tag: "REVIEW", tagColor: "#888780", tagBg: "#F1EFE8",
+        title: "Week 1 Review + AWS CLI Setup",
+        subtitle: "Consolidate IAM/EC2/S3/VPC knowledge. Configure AWS CLI for command-line access.",
+        security: "CLI access keys are credentials — treat them like passwords. Never commit to GitHub.",
+        topics: ["AWS CLI installation & configuration", "aws configure (access key, secret, region)", "CLI commands for S3, EC2, IAM", "Reviewing IAM user with CLI access", "Using --profile for multiple accounts"],
+        refs: [
+          { label: "AWS CLI Install", url: "https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html" },
+          { label: "AWS CLI Reference", url: "https://docs.aws.amazon.com/cli/latest/reference/" },
+          { label: "AWS CLI S3 Commands", url: "https://docs.aws.amazon.com/cli/latest/userguide/cli-services-s3-commands.html" }
+        ],
+        handson: { q: "Install AWS CLI v2. Configure it with your IAM user's access key. Run: aws s3 ls to list buckets. Run: aws ec2 describe-instances to see your instances. Run: aws iam get-user. What critical security step should you do with access keys you won't use often?", a: "Install: curl 'https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip' | unzip + install. Configure: aws configure → enter Access Key ID, Secret Access Key, region (e.g. us-east-1), output (json). Test: aws s3 ls (shows buckets). aws ec2 describe-instances --query 'Reservations[*].Instances[*].InstanceId'. Security best practice: if you won't use access keys for > 90 days → disable them in IAM → Users → Security credentials → Deactivate. Never ever store in code or push to GitHub." }
+      }
+    ]
+  },
+  {
+    phase: "Phase 2 — AWS services + monitoring (Days 8–14)",
+    phaseColor: "#3B8BD4",
+    days: [
+      {
+        day: 8, tag: "AWS CORE", tagColor: "#185FA5", tagBg: "#E6F1FB",
+        title: "CloudWatch — Monitoring & Logging",
+        subtitle: "Metrics, alarms, logs, dashboards. Your eyes on AWS infrastructure.",
+        security: "CloudWatch Logs + log retention = forensics capability. Without logs, you're blind during an incident.",
+        topics: ["CloudWatch Metrics (standard vs custom)", "CloudWatch Alarms", "CloudWatch Logs & Log Groups", "Log Insights (query language)", "CloudWatch Dashboards", "Log retention settings"],
+        refs: [
+          { label: "CloudWatch User Guide", url: "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html" },
+          { label: "CloudWatch Logs Insights", url: "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_QuerySyntax.html" },
+          { label: "EC2 Metrics Reference", url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/viewing_metrics_with_cloudwatch.html" }
+        ],
+        handson: { q: "Enable CloudWatch Logs for an EC2 instance. Create an alarm that triggers when CPUUtilization > 80% for 2 consecutive periods. Run a CPU stress test (stress --cpu 2 --timeout 60) and observe the alarm change state. Write a Log Insights query to find log lines containing 'ERROR'.", a: "Install CloudWatch agent: aws ssm run-command or manual install. For alarm: CloudWatch → Alarms → Create → EC2/CPUUtilization → threshold 80%, 2 datapoints. Stress test: sudo yum install stress-ng -y then stress-ng --cpu 2 --timeout 60s. Watch alarm go to ALARM state. Log Insights query: fields @timestamp, @message | filter @message like /ERROR/ | sort @timestamp desc | limit 20. Set log retention to 30 days to control costs." }
+      },
+      {
+        day: 9, tag: "AWS CORE", tagColor: "#185FA5", tagBg: "#E6F1FB",
+        title: "CloudTrail — API Audit Logging",
+        subtitle: "Every AWS API call logged. Who did what, when, from where. Critical for investigation.",
+        security: "CloudTrail is your #1 forensics tool. Enable it in ALL regions. An attacker disabling CloudTrail is a TTI (time-to-investigate) indicator.",
+        topics: ["CloudTrail vs CloudWatch (different purposes)", "Management events vs data events", "Multi-region trail", "Trail → S3 bucket storage", "Log file integrity validation", "Querying CloudTrail with Athena"],
+        refs: [
+          { label: "CloudTrail User Guide", url: "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html" },
+          { label: "CloudTrail Log Format", url: "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-examples.html" },
+          { label: "CloudTrail + Athena", url: "https://docs.aws.amazon.com/athena/latest/ug/cloudtrail-logs.html" }
+        ],
+        handson: { q: "Create a CloudTrail trail covering all regions, sending logs to an S3 bucket. Enable log file integrity validation. After 10 minutes of activity, find the CloudTrail log for when you last called s3:CreateBucket. What JSON fields tell you WHO made the call and FROM WHERE?", a: "CloudTrail → Create trail → All regions: YES → Create S3 bucket → Enable log file integrity. Log fields: 'userIdentity' (who) includes arn, principalId, accountId. 'sourceIPAddress' tells you from where. 'eventTime' when. 'eventName' what action. 'requestParameters' what was created. Sample: grep 'CreateBucket' in the gzipped log file from S3. The 'userIdentity.arn' shows whether it was a user, role, or service. Log integrity: enabled means each log file gets a hash digest — tampered logs are detectable." }
+      },
+      {
+        day: 10, tag: "SECURITY", tagColor: "#533AB7", tagBg: "#EEEDFE",
+        title: "AWS Config + Security Hub",
+        subtitle: "Continuous compliance checking. Know when your infrastructure drifts from security baselines.",
+        security: "Config rules = automated compliance. Security Hub = centralized security posture management across services.",
+        topics: ["AWS Config rules (managed vs custom)", "Config recording", "AWS Security Hub", "Security Hub standards (CIS AWS Foundations, AWS Foundational Security)", "Security Hub findings", "Aggregating findings"],
+        refs: [
+          { label: "AWS Config User Guide", url: "https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html" },
+          { label: "AWS Security Hub", url: "https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html" },
+          { label: "CIS AWS Foundations Benchmark", url: "https://docs.aws.amazon.com/securityhub/latest/userguide/cis-aws-foundations-benchmark.html" }
+        ],
+        handson: { q: "Enable AWS Config with the s3-bucket-public-read-prohibited rule. Enable Security Hub with the CIS AWS Foundations standard. Create a public S3 bucket (for test). How long does Config take to flag it, and what severity does Security Hub assign?", a: "Config → Settings → Turn on recording → Create/select S3 bucket. Add rule: s3-bucket-public-read-prohibited. Security Hub → Enable → CIS Foundations standard. Test: Create S3 bucket → uncheck Block Public Access. Config flags it within ~15 mins as NON_COMPLIANT. Security Hub CIS 2.3 shows as HIGH or CRITICAL. To fix: enable Block Public Access → Config re-evaluates → COMPLIANT. This is the core blue team loop: detect → investigate → remediate → verify." }
+      },
+      {
+        day: 11, tag: "SECURITY", tagColor: "#533AB7", tagBg: "#EEEDFE",
+        title: "Amazon GuardDuty — Threat Detection",
+        subtitle: "AI-powered threat detection: analyzes CloudTrail, VPC Flow Logs, DNS logs for malicious patterns.",
+        security: "GuardDuty is your SIEM-lite on AWS. It detects things like: crypto mining, account compromise, unusual API calls from Tor exit nodes.",
+        topics: ["GuardDuty data sources", "Finding types (Recon, Impact, Persistence, PrivEsc)", "GuardDuty severity levels", "GuardDuty → EventBridge → Lambda auto-remediation", "Sample findings", "Multi-account architecture"],
+        refs: [
+          { label: "GuardDuty User Guide", url: "https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html" },
+          { label: "GuardDuty Finding Types", url: "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-active.html" },
+          { label: "GuardDuty Sample Findings", url: "https://docs.aws.amazon.com/guardduty/latest/ug/sample_findings.html" }
+        ],
+        handson: { q: "Enable GuardDuty. Generate sample findings (GuardDuty → Settings → Generate sample findings). Find 3 findings of different types and explain what threat each represents. What data source does 'CryptoCurrency:EC2/BitcoinTool.B!DNS' finding analyze?", a: "GuardDuty → Enable (30-day free trial). Settings → Generate sample findings → ~80 sample findings appear. Three to investigate: (1) UnauthorizedAccess:EC2/SSHBruteForce — SSH brute force from external IP, source: VPC Flow Logs. (2) Recon:IAMUser/MaliciousIPCaller — API calls from known malicious IP, source: CloudTrail. (3) CryptoCurrency:EC2/BitcoinTool.B!DNS — EC2 querying crypto mining domains, source: DNS logs. The crypto finding analyzes Route53 DNS resolver query logs. Severity levels: Low (1-3.9), Medium (4-6.9), High (7-8.9), Critical (9-10)." }
+      },
+      {
+        day: 12, tag: "AWS CORE", tagColor: "#185FA5", tagBg: "#E6F1FB",
+        title: "Lambda + SNS/SQS",
+        subtitle: "Serverless functions and messaging. Event-driven automation foundation.",
+        security: "Lambda execution roles follow least privilege too. Over-permissive Lambda = serverless privilege escalation risk.",
+        topics: ["Lambda function anatomy", "Lambda triggers (S3, API Gateway, EventBridge, SQS)", "Lambda execution role", "SNS topics and subscriptions", "SQS queues (standard vs FIFO)", "Dead letter queues", "Lambda environment variables (and encryption)"],
+        refs: [
+          { label: "Lambda Developer Guide", url: "https://docs.aws.amazon.com/lambda/latest/dg/welcome.html" },
+          { label: "SNS Getting Started", url: "https://docs.aws.amazon.com/sns/latest/dg/sns-getting-started.html" },
+          { label: "Lambda Security Best Practices", url: "https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html" }
+        ],
+        handson: { q: "Create a Lambda function (Python 3.12) triggered by S3 PutObject events. The function should send an SNS notification with the filename. Create a minimal execution role with only s3:GetObject and sns:Publish permissions. What happens if you try sns:ListTopics from the function?", a: "SNS → Create topic (Standard) → Subscribe your email. Lambda → Create function → Python 3.12 → Create role with: Allow s3:GetObject on your bucket, Allow sns:Publish on your topic ARN. Code: import boto3; def handler(event, context): bucket = event['Records'][0]['s3']['bucket']['name']; key = event['Records'][0]['s3']['object']['key']; boto3.client('sns').publish(TopicArn='<arn>', Message=f'New file: {key} in {bucket}'). Add S3 trigger. If you try sns.list_topics() in the function → AccessDenied exception because the role has no sns:ListTopics permission. This demonstrates least privilege working." }
+      },
+      {
+        day: 13, tag: "AWS CORE", tagColor: "#185FA5", tagBg: "#E6F1FB",
+        title: "AWS KMS + Secrets Manager",
+        subtitle: "Key management and secrets storage. Encrypting data and managing credentials.",
+        security: "Hardcoded credentials in code = instant breach. KMS + Secrets Manager = zero hardcoded secrets. Blue teamers look for this in IR.",
+        topics: ["KMS customer managed keys (CMK)", "KMS key policies", "Envelope encryption concept", "Secrets Manager rotation", "Parameter Store vs Secrets Manager", "CloudTrail logging of KMS API calls"],
+        refs: [
+          { label: "AWS KMS Developer Guide", url: "https://docs.aws.amazon.com/kms/latest/developerguide/overview.html" },
+          { label: "Secrets Manager User Guide", url: "https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html" },
+          { label: "KMS Best Practices", url: "https://docs.aws.amazon.com/kms/latest/developerguide/best-practices.html" }
+        ],
+        handson: { q: "Store a database password in Secrets Manager with automatic rotation every 30 days. Create a Lambda function that retrieves the secret using boto3 (no hardcoded password). Encrypt an S3 bucket with a customer-managed KMS key. How does envelope encryption work?", a: "Secrets Manager → Store new secret → Other → Enter db password → Enable rotation 30 days → Name: prod/db/password. Lambda code: import boto3, json; client = boto3.client('secretsmanager'); response = client.get_secret_value(SecretId='prod/db/password'); secret = json.loads(response['SecretString']); password = secret['password']. S3 encryption: Bucket → Properties → Default encryption → AWS KMS → select your CMK. Envelope encryption: AWS generates a DATA key (unique per object) using your CMK. The data key encrypts the data. The data key itself is encrypted with the CMK and stored alongside the data. The plaintext data key never persists." }
+      },
+      {
+        day: 14, tag: "PROJECT", tagColor: "#BA7517", tagBg: "#FAEEDA",
+        title: "Week 2 Project: Security Monitoring Stack",
+        subtitle: "Build a complete detection pipeline: GuardDuty → EventBridge → Lambda → SNS alert.",
+        security: "This IS the blue team workflow: detect → alert → investigate → respond. You're building your own mini-SIEM.",
+        topics: ["EventBridge rules (event pattern matching)", "GuardDuty findings as events", "Lambda-based auto-response", "SNS email/SMS alerting", "Log aggregation strategy"],
+        refs: [
+          { label: "GuardDuty + EventBridge", url: "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings_cloudwatch.html" },
+          { label: "Automated Security Response", url: "https://aws.amazon.com/solutions/implementations/automated-security-response-on-aws/" },
+          { label: "AWS Security Reference Architecture", url: "https://docs.aws.amazon.com/prescriptive-guidance/latest/security-reference-architecture/welcome.html" }
+        ],
+        handson: { q: "Build this pipeline: GuardDuty HIGH severity finding → EventBridge rule → Lambda → SNS email with finding details. The Lambda should parse the finding and format a readable alert including: finding type, severity, affected resource, and recommended action. Test with sample findings.", a: "EventBridge → Create rule → Event source: AWS services → GuardDuty → Finding → Event pattern: {detail: {severity: [{numeric: ['>=', 7]}]}}. Target: Lambda. Lambda code: parse event['detail']['type'], event['detail']['severity'], event['detail']['resource'], format message. SNS publish formatted alert. Test: GuardDuty → Generate sample findings → filter HIGH severity ones. You should receive an email within 2 mins. This is a real-world blue team automation pattern. Bonus: add a DynamoDB table to track and deduplicate findings." }
+      }
+    ]
+  },
+  {
+    phase: "Phase 3 — Blue team focus (Days 15–21)",
+    phaseColor: "#533AB7",
+    days: [
+      {
+        day: 15, tag: "SECURITY", tagColor: "#533AB7", tagBg: "#EEEDFE",
+        title: "Cloud Security Fundamentals + MITRE ATT&CK Cloud",
+        subtitle: "Attacker techniques in cloud environments. Know how attackers think to defend better.",
+        security: "MITRE ATT&CK for Cloud has specific tactics for AWS. Blue teamers MUST know the attack patterns to detect them.",
+        topics: ["MITRE ATT&CK Cloud matrix", "Initial Access (phishing for cloud credentials, public-facing apps)", "Persistence (new IAM users, backdoor Lambda)", "Privilege Escalation (IAM policy manipulation)", "Defense Evasion (disabling CloudTrail, deleting logs)", "Discovery (list S3 buckets, describe instances)"],
+        refs: [
+          { label: "MITRE ATT&CK Cloud", url: "https://attack.mitre.org/matrices/enterprise/cloud/aws/" },
+          { label: "CloudGoat (practice attacking)", url: "https://github.com/RhinoSecurityLabs/cloudgoat" },
+          { label: "AWS Security Incident Response", url: "https://docs.aws.amazon.com/whitepapers/latest/aws-security-incident-response-guide/welcome.html" }
+        ],
+        handson: { q: "Open MITRE ATT&CK Cloud matrix. Find 3 AWS-specific techniques under 'Persistence'. For each, describe what it looks like in CloudTrail logs and what the detection rule would be.", a: "(1) T1136.003 - Create Cloud Account: Attacker creates new IAM user. CloudTrail: eventName=CreateUser + CreateLoginProfile + AttachUserPolicy. Detection: alert on CreateUser from unexpected IP/time. (2) T1078.004 - Cloud Accounts: Attacker uses stolen access keys. CloudTrail: API calls from unusual geo/IP with existing user ARN. Detection: alert on API calls from Tor/unusual geo. (3) T1525 - Implant Internal Image: Attacker modifies AMI/container image. CloudTrail: eventName=RegisterImage or CreateRepository. Detection: alert on new AMI registration with unfamiliar source." }
+      },
+      {
+        day: 16, tag: "SECURITY", tagColor: "#533AB7", tagBg: "#EEEDFE",
+        title: "VPC Flow Logs Analysis",
+        subtitle: "Network traffic visibility: detecting port scans, exfiltration, lateral movement in VPC.",
+        security: "VPC Flow Logs are like NetFlow for AWS. Critical for detecting: data exfiltration, C2 traffic, lateral movement.",
+        topics: ["VPC Flow Log fields (srcaddr, dstaddr, srcport, dstport, action)", "Flow log record format", "Enabling Flow Logs to CloudWatch/S3", "Querying with Athena", "Detecting port scans (many REJECT records from same source)", "Detecting exfiltration (large outbound transfers)"],
+        refs: [
+          { label: "VPC Flow Logs Guide", url: "https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html" },
+          { label: "Flow Log Record Examples", url: "https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs-records-examples.html" },
+          { label: "Athena + Flow Logs", url: "https://docs.aws.amazon.com/athena/latest/ug/vpc-flow-logs.html" }
+        ],
+        handson: { q: "Enable VPC Flow Logs for your VPC (send to CloudWatch Logs). Use nmap from an EC2 instance to scan another EC2: nmap -p 1-1000 <private-ip>. Write a CloudWatch Logs Insights query to detect the port scan (many REJECT actions from one source IP).", a: "VPC → Flow Logs → Create → All traffic → CloudWatch Logs destination. From EC2: sudo yum install nmap -y; nmap -p 1-1000 <target-private-ip>. Logs Insights query: fields @timestamp, srcAddr, dstAddr, dstPort, action | filter srcAddr like '<attacker-ip>' and action = 'REJECT' | stats count(*) as rejected_ports by srcAddr, dstAddr | sort rejected_ports desc. A port scan shows 900+ REJECTs from one source. Detection threshold: >50 REJECTs from same source in 60 seconds = likely port scan. This exact pattern is what blue teamers write SIEM rules for." }
+      },
+      {
+        day: 17, tag: "SECURITY", tagColor: "#533AB7", tagBg: "#EEEDFE",
+        title: "AWS WAF + Shield + Inspector",
+        subtitle: "Application layer protection, DDoS defense, and vulnerability scanning.",
+        security: "WAF blocks OWASP Top 10 at the edge. Inspector finds CVEs in your EC2 before attackers do.",
+        topics: ["AWS WAF rules (managed rule groups)", "WAF Web ACLs on ALB/CloudFront", "AWS Shield Standard vs Advanced", "Amazon Inspector v2 (EC2 + ECR scanning)", "Inspector findings (CVEs, network reachability)", "WAF logs and analysis"],
+        refs: [
+          { label: "AWS WAF Developer Guide", url: "https://docs.aws.amazon.com/waf/latest/developerguide/what-is-aws-waf.html" },
+          { label: "Amazon Inspector User Guide", url: "https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html" },
+          { label: "AWS Shield Overview", url: "https://docs.aws.amazon.com/waf/latest/developerguide/shield-chapter.html" }
+        ],
+        handson: { q: "Enable Amazon Inspector v2 for EC2. Deploy a Web ACL with the 'AWSManagedRulesCommonRuleSet' on your ALB. Use curl to simulate a SQL injection: curl 'http://your-alb/page?id=1 OR 1=1'. What WAF rule blocks it and what's the block action?", a: "Inspector: Enable → EC2 scanning (installs SSM agent first). Results: findings for known CVEs in installed packages. WAF: Create Web ACL → ALB resource → Add managed rule AWSManagedRulesCommonRuleSet (includes SQLi detection). Test: curl 'http://<alb-dns>/index?id=1%20OR%201%3D1' — should get 403 Forbidden. WAF Logs (enable on Web ACL → S3): shows terminatingRuleId: AWS-AWSManagedRulesCommonRuleSet, action: BLOCK. The specific rule that fires: SQLi_QUERYARGUMENTS. Inspector findings appear within 1-2 hours; check for CRITICAL/HIGH CVEs." }
+      },
+      {
+        day: 18, tag: "SECURITY", tagColor: "#533AB7", tagBg: "#EEEDFE",
+        title: "Incident Response on AWS",
+        subtitle: "Playbook execution: isolate, preserve evidence, investigate, remediate. AWS-specific IR.",
+        security: "Cloud IR is faster than on-prem because you can snapshot everything instantly. But you MUST know the playbook.",
+        topics: ["AWS IR phases (Preparation, Detection, Containment, Eradication, Recovery)", "EC2 isolation procedure (quarantine SG)", "EBS snapshot for forensics", "IAM credential revocation", "Creating forensic AMI", "AWS IR Playbook templates"],
+        refs: [
+          { label: "AWS Security Incident Response Guide", url: "https://docs.aws.amazon.com/whitepapers/latest/aws-security-incident-response-guide/welcome.html" },
+          { label: "AWS IR Playbooks (GitHub)", url: "https://github.com/aws-samples/aws-incident-response-playbooks" },
+          { label: "EC2 Forensics Guide", url: "https://www.sans.org/reading-room/whitepapers/cloud/paper/40878" }
+        ],
+        handson: { q: "Simulate a compromised EC2 incident. Steps: (1) Isolate: attach a 'quarantine' security group with NO ingress/egress, (2) Preserve: take EBS snapshot, (3) Investigate: check CloudTrail for API calls made in last 2 hours from this instance's role. Write the CLI commands for each step.", a: "ISOLATE: aws ec2 create-security-group --group-name quarantine --description 'No access' --vpc-id <vpc-id>. aws ec2 modify-instance-attribute --instance-id <id> --groups <quarantine-sg-id>. (Note: don't revoke original SG, REPLACE it). PRESERVE: aws ec2 create-snapshot --volume-id <vol-id> --description 'Forensic snapshot - compromised'. INVESTIGATE: aws cloudtrail lookup-events --lookup-attributes AttributeKey=ResourceName,AttributeValue=<instance-id> --start-time 2024-01-01T00:00:00 --end-time now. Look for: unexpected Describe*, unusual outbound connections in flow logs, data writes to new S3 buckets." }
+      },
+      {
+        day: 19, tag: "SECURITY", tagColor: "#533AB7", tagBg: "#EEEDFE",
+        title: "IAM Security Deep Dive",
+        subtitle: "Privilege escalation paths, service control policies, permission boundaries.",
+        security: "IAM privilege escalation is the attacker's favorite move in cloud. Know every escalation path.",
+        topics: ["Common IAM privilege escalation paths (iam:PassRole + lambda:CreateFunction)", "AWS Organizations & SCPs", "Permission boundaries", "IAM Access Analyzer", "IAM credential report", "Cross-account role assumptions"],
+        refs: [
+          { label: "IAM Access Analyzer", url: "https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html" },
+          { label: "Privilege Escalation in AWS (Rhino Security)", url: "https://rhinosecuritylabs.com/aws/aws-privilege-escalation-methods-mitigation/" },
+          { label: "AWS SCPs Guide", url: "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html" }
+        ],
+        handson: { q: "Enable IAM Access Analyzer for your region. Review the findings. Generate an IAM credential report (IAM → Credential Report). How many users have password age > 90 days? Write a detection rule for this escalation: user with iam:CreatePolicyVersion creates a new policy version with admin access.", a: "IAM Access Analyzer: IAM → Access Analyzer → Create analyzer. Findings: shows resources accessible from outside your account (public S3 buckets, cross-account roles). Credential report: IAM → Credential Report → Download → open CSV. Check 'password_last_changed' column → any > 90 days = compliance issue. Detection rule for escalation: CloudTrail alert: eventName=CreatePolicyVersion AND requestParameters.policyArn contains IAM policy AND response has 'Effect:Allow, Action:*, Resource:*'. This is the PrintVersion/policy manipulation escalation path documented by Rhino Security." }
+      },
+      {
+        day: 20, tag: "SECURITY", tagColor: "#533AB7", tagBg: "#EEEDFE",
+        title: "Amazon Macie + Data Security",
+        subtitle: "Automated sensitive data discovery: PII, credentials, financial data in S3 buckets.",
+        security: "Macie uses ML to find sensitive data (SSNs, credit cards, API keys) in S3. Before attackers find it.",
+        topics: ["Macie sensitive data discovery jobs", "Macie managed data identifiers (PII, credentials, financial)", "Macie findings types", "S3 bucket-level findings vs object-level findings", "Integrating Macie with Security Hub"],
+        refs: [
+          { label: "Amazon Macie User Guide", url: "https://docs.aws.amazon.com/macie/latest/user/what-is-macie.html" },
+          { label: "Macie Managed Data Identifiers", url: "https://docs.aws.amazon.com/macie/latest/user/managed-data-identifiers.html" },
+          { label: "Macie + Security Hub Integration", url: "https://docs.aws.amazon.com/macie/latest/user/securityhub-integration.html" }
+        ],
+        handson: { q: "Enable Macie. Create a test file with fake PII (fake SSN: 123-45-6789, fake CC: 4111111111111111) and upload it to an S3 bucket. Create a Macie sensitive data discovery job targeting that bucket. What finding type does Macie produce and what severity is it?", a: "Enable Macie (30-day free trial for first-time use). Create file: echo 'Customer: John Doe, SSN: 123-45-6789, CC: 4111111111111111' > sensitive_data.txt. Upload: aws s3 cp sensitive_data.txt s3://your-bucket/. Macie → Discovery jobs → Create job → Select bucket → Run. Wait 15-30 mins. Findings: SensitiveData:S3Object/Personal (for SSN) and SensitiveData:S3Object/Financial (for CC). Severity: HIGH. Macie reports: object path, count of sensitive data instances, managed data identifier type (USA_SSN, CREDIT_CARD_NUMBER). This is exactly what real Macie findings look like in an audit." }
+      },
+      {
+        day: 21, tag: "PROJECT", tagColor: "#BA7517", tagBg: "#FAEEDA",
+        title: "Week 3 Project: Blue Team Detection Lab",
+        subtitle: "Build an attack simulation + detection pipeline. Simulate 3 MITRE techniques, detect all 3.",
+        security: "Real blue team skills: red does the attack, blue builds detection. YOU are both today.",
+        topics: ["Attack simulation: leaked IAM key usage", "Attack simulation: S3 bucket enumeration", "Attack simulation: unusual region usage", "Detection: CloudTrail analysis", "Detection: GuardDuty findings mapping"],
+        refs: [
+          { label: "CloudGoat Vulnerable AWS Scenarios", url: "https://github.com/RhinoSecurityLabs/cloudgoat" },
+          { label: "Stratus Red Team (Cloud Attack Simulation)", url: "https://stratus-red-team.cloud/" },
+          { label: "AWS Detection Primer", url: "https://github.com/easttimor/aws-incident-response" }
+        ],
+        handson: { q: "Simulate: create a low-privilege IAM user, generate access keys, then use those keys from CLI to run: aws s3 ls (enumerate buckets) from an unusual region (eu-west-1 if you normally use us-east-1). Write CloudTrail queries to detect: (1) bucket enumeration, (2) unusual region usage, (3) first-ever API call from new user.", a: "(1) Bucket enumeration detection: cloudtrail lookup for eventName=ListBuckets → alert if same user calls ListBuckets + GetBucketLocation + GetBucketAcl within 5 mins = enumeration pattern. (2) Unusual region: aws configure --profile attacker set region eu-west-1; aws s3 ls --profile attacker. CloudTrail: filter awsRegion=eu-west-1 for a user who normally uses us-east-1. Athena query: SELECT useridentity.arn, awsregion, count(*) FROM cloudtrail_logs WHERE useridentity.arn='<user-arn>' GROUP BY awsregion → flag rare regions. (3) First-ever API: eventType=AwsApiCall AND useridentity.arn=<new-user> AND eventTime < (creation_time + 1 hour) = first-use alert." }
+      }
+    ]
+  },
+  {
+    phase: "Phase 4 — Advanced + Certifications (Days 22–30)",
+    phaseColor: "#EF9F27",
+    days: [
+      {
+        day: 22, tag: "AWS CORE", tagColor: "#185FA5", tagBg: "#E6F1FB",
+        title: "Infrastructure as Code: CloudFormation & Terraform",
+        subtitle: "Define infrastructure in code. Repeatable, auditable, version-controlled deployments.",
+        security: "IaC makes security audits possible — review code, not console screenshots. Security misconfiguration is visible before deployment.",
+        topics: ["CloudFormation templates (YAML/JSON)", "CloudFormation stacks and stack sets", "Terraform basics (provider, resource, state)", "Drift detection in CloudFormation", "cfn-nag and Checkov for security scanning of IaC"],
+        refs: [
+          { label: "CloudFormation User Guide", url: "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html" },
+          { label: "Terraform AWS Provider", url: "https://registry.terraform.io/providers/hashicorp/aws/latest/docs" },
+          { label: "Checkov IaC Security Scanner", url: "https://www.checkov.io/1.Welcome/Quick%20Start.html" }
+        ],
+        handson: { q: "Write a CloudFormation template that creates: VPC, public subnet, security group (SSH from specific IP), EC2 t2.micro. Deploy it as a stack. Then run checkov on your template — how many security findings does it flag and why?", a: "Template YAML: AWSTemplateFormatVersion, Resources: MyVPC (AWS::EC2::VPC CIDR 10.0.0.0/16), MySubnet (AWS::EC2::Subnet), MySG (AWS::EC2::SecurityGroup with port 22 from your IP), MyEC2 (AWS::EC2::Instance t2.micro + key name). Deploy: aws cloudformation create-stack --stack-name mylab --template-body file://template.yaml. Checkov: pip install checkov; checkov -f template.yaml. Common findings: CKV_AWS_8 (EC2 should use VPC), CKV_AWS_79 (metadata v2 not enforced), CKV_AWS_88 (no public IP). Each is a real security control. Fix them by adding IMDSv2 requirement: MetadataOptions → HttpTokens: required." }
+      },
+      {
+        day: 23, tag: "SECURITY", tagColor: "#533AB7", tagBg: "#EEEDFE",
+        title: "AWS Organizations + Multi-Account Security",
+        subtitle: "Enterprise security at scale: centralized logging, SCPs, security tooling across accounts.",
+        security: "Real enterprises use 100+ AWS accounts. Security is managed centrally through Organizations + delegated admin. This is senior blue team territory.",
+        topics: ["AWS Organizations structure (root, OUs, accounts)", "Service Control Policies (SCPs) — deny overrides", "Centralized CloudTrail in security account", "GuardDuty multi-account (delegated admin)", "Security Hub multi-account aggregation", "AWS Control Tower"],
+        refs: [
+          { label: "AWS Organizations User Guide", url: "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html" },
+          { label: "AWS Security Reference Architecture", url: "https://docs.aws.amazon.com/prescriptive-guidance/latest/security-reference-architecture/welcome.html" },
+          { label: "AWS Control Tower", url: "https://docs.aws.amazon.com/controltower/latest/userguide/what-is-control-tower.html" }
+        ],
+        handson: { q: "Write an SCP that prevents: (1) disabling CloudTrail, (2) deleting GuardDuty detectors, (3) creating IAM users in non-root OUs. These 3 are common attacker post-compromise actions. What's the JSON for each deny statement?", a: "(1) CloudTrail protection: {Effect:Deny, Action:[cloudtrail:StopLogging, cloudtrail:DeleteTrail, cloudtrail:UpdateTrail], Resource:*} (2) GuardDuty protection: {Effect:Deny, Action:[guardduty:DeleteDetector, guardduty:DisassociateFromMasterAccount, guardduty:UpdateDetector (with parameters to disable)], Resource:*} (3) IAM user creation: {Effect:Deny, Action:[iam:CreateUser, iam:CreateAccessKey], Resource:*, Condition:{StringNotEquals:{aws:PrincipalOrgPaths:['o-xxx/r-xxx/ou-xxx-xxx/']}}} — Condition excludes root OU admins. These 3 SCPs form a 'defense against attacker cleanup' policy. Attach to all non-root OUs." }
+      },
+      {
+        day: 24, tag: "SECURITY", tagColor: "#533AB7", tagBg: "#EEEDFE",
+        title: "Container Security: ECS + ECR",
+        subtitle: "Containers in AWS: image scanning, runtime security, task roles, network policies.",
+        security: "Container escape and privilege escalation via misconfigured task roles are real attack vectors. Every container = a potential pivot point.",
+        topics: ["ECS task definitions and task roles", "ECR image scanning (Basic + Enhanced)", "Container isolation (task network mode)", "Secrets in containers (Secrets Manager integration)", "Falco for runtime threat detection concept", "No unnecessary privileges in containers"],
+        refs: [
+          { label: "ECS Security Best Practices", url: "https://docs.aws.amazon.com/AmazonECS/latest/bestpracticesguide/security.html" },
+          { label: "ECR Image Scanning", url: "https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html" },
+          { label: "Container Security on AWS (AWS Blog)", url: "https://aws.amazon.com/blogs/security/how-to-secure-your-container-workloads-using-amazon-inspector/" }
+        ],
+        handson: { q: "Push a Docker image to ECR and enable Enhanced Scanning. Create an ECS task definition with a task role that only has s3:GetObject on a specific bucket. Try to call ec2:DescribeInstances from inside the container (via exec). What error do you get and why is this design correct?", a: "ECR: aws ecr create-repository --repository-name myapp. docker build + tag + push. Enable enhanced scanning: ECR → Repositories → Edit → Scanning: Enhanced (uses Inspector). Task role: IAM role with only Allow s3:GetObject on specific ARN. ECS task → ECS Exec: aws ecs execute-command --container myapp --command 'aws ec2 describe-instances'. Error: An error occurred (UnauthorizedOperation) when calling the DescribeInstances operation: You are not authorized. This confirms the container's task role is constrained. Design is correct: blast radius of a compromised container = only s3:GetObject on that bucket. Without proper task roles, a compromised container could control your entire AWS account." }
+      },
+      {
+        day: 25, tag: "SECURITY", tagColor: "#533AB7", tagBg: "#EEEDFE",
+        title: "Threat Hunting in AWS",
+        subtitle: "Proactive threat hunting: query CloudTrail + Flow Logs for TTPs without waiting for alerts.",
+        security: "Threat hunting = proactive detection. You're not waiting for GuardDuty. You're asking: 'IF there's an attacker here, what would their footprints look like?'",
+        topics: ["Hunting hypothesis development", "Athena for large-scale CloudTrail hunting", "Key hunt queries: new IAM entities, cross-account calls, API calls from tor/vpn", "Hunting for persistence mechanisms", "UEBA (user entity behavior analytics) approach", "Building hunt runbooks"],
+        refs: [
+          { label: "AWS Threat Hunting with Athena (AWS Blog)", url: "https://aws.amazon.com/blogs/security/how-to-use-amazon-athena-to-query-aws-cloudtrail-logs/" },
+          { label: "Hunting in the Cloud (SANS)", url: "https://www.sans.org/reading-room/whitepapers/cloud/hunting-cloud-39757" },
+          { label: "CloudTrail Athena Queries GitHub", url: "https://github.com/swisskyrepo/PayloadsAllTheThings/blob/master/Methodology%20and%20Resources/Cloud%20-%20AWS%20Pentest.md" }
+        ],
+        handson: { q: "Set up Athena to query your CloudTrail logs. Write and run these 3 hunt queries: (1) Find all new IAM entities created in last 30 days, (2) Find API calls where userAgent contains 'aws-cli' outside business hours (before 6am or after 8pm UTC), (3) Find any console logins from new IP addresses not seen in previous 30 days.", a: "(1) New IAM entities: SELECT eventtime, useridentity.arn, requestparameters FROM cloudtrail_logs WHERE eventname IN ('CreateUser','CreateRole','CreateGroup') AND eventtime > now() - interval '30' day ORDER BY eventtime DESC. (2) After-hours CLI: SELECT eventtime, useridentity.arn, eventname, sourceipaddress FROM cloudtrail_logs WHERE useragent LIKE 'aws-cli%' AND (hour(cast(eventtime as timestamp)) < 6 OR hour(cast(eventtime as timestamp)) > 20) ORDER BY eventtime DESC. (3) New console login IPs: SELECT sourceipaddress, useridentity.username, eventtime FROM cloudtrail_logs WHERE eventname='ConsoleLogin' AND sourceipaddress NOT IN (SELECT DISTINCT sourceipaddress FROM cloudtrail_logs WHERE eventname='ConsoleLogin' AND eventtime BETWEEN now()-interval '60' day AND now()-interval '30' day)." }
+      },
+      {
+        day: 26, tag: "AWS CORE", tagColor: "#185FA5", tagBg: "#E6F1FB",
+        title: "AWS Well-Architected Framework — Security Pillar",
+        subtitle: "The 7 design principles for secure AWS architectures. The exam and interview standard.",
+        security: "Well-Architected Security Pillar is what AWS solution architects and security engineers are assessed against in interviews.",
+        topics: ["Security pillar: 7 design principles", "Identity and access management best practices", "Detective controls", "Infrastructure protection", "Data protection", "Incident response", "Well-Architected Tool (self-assessment)"],
+        refs: [
+          { label: "Security Pillar Whitepaper", url: "https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/welcome.html" },
+          { label: "AWS Well-Architected Tool", url: "https://aws.amazon.com/well-architected-tool/" },
+          { label: "Security Pillar Best Practices", url: "https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/security.html" }
+        ],
+        handson: { q: "Use the AWS Well-Architected Tool to assess your lab environment. Create a workload, answer the Security pillar questions honestly based on what you've built. Identify your top 3 High Risk Issues (HRIs) and write a 1-line remediation plan for each.", a: "Well-Architected Tool → Define workload → Go through Security Lens questions. Typical HRIs for a new environment: (1) HRI: No MFA on all IAM users. Remediation: Enable MFA for all users, enforce via IAM policy condition aws:MultiFactorAuthPresent. (2) HRI: No centralized logging. Remediation: Enable CloudTrail multi-region, send to centralized S3 with MFA-delete protection. (3) HRI: No automated patching. Remediation: Enable AWS Systems Manager Patch Manager with patch baseline. The tool shows each HRI with remediation guidance linked to documentation. This self-assessment is what you'd do as a Cloud Security Engineer for any new workload." }
+      },
+      {
+        day: 27, tag: "SECURITY", tagColor: "#533AB7", tagBg: "#EEEDFE",
+        title: "AWS Certification Path: Cloud Practitioner + Security Specialty",
+        subtitle: "Study plan for CLF-C02 (Cloud Practitioner) and SCS-C02 (Security Specialty) exams.",
+        security: "AWS Certified Security Specialty (SCS-C02) is the #1 certification for cloud blue teamers. Plan your path.",
+        topics: ["CLF-C02 exam domains (cloud concepts, security, technology, pricing)", "SAA-C03 (Solutions Architect Associate) — recommended middle step", "SCS-C02 exam domains (threat detection, identity, data protection, IR)", "Study resources: TutorialsDojo, acloud.guru, Stephane Maarek", "Practice exam strategy", "Exam scheduling (Pearson VUE)"],
+        refs: [
+          { label: "AWS Certified Cloud Practitioner", url: "https://aws.amazon.com/certification/certified-cloud-practitioner/" },
+          { label: "AWS Security Specialty Exam Guide", url: "https://aws.amazon.com/certification/certified-security-specialty/" },
+          { label: "TutorialsDojo Practice Exams", url: "https://tutorialsdojo.com/aws-certified-security-specialty/" }
+        ],
+        handson: { q: "Take a free practice CLF-C02 exam on TutorialsDojo (or Exam Topics). Score yourself. For every wrong answer, find the AWS documentation page that covers that topic and bookmark it. What domains are you weakest in?", a: "TutorialsDojo free tier has a limited practice set. ExamTopics.com has community-sourced CLF-C02 questions free. Typical weak areas for new learners: (1) Pricing & billing (Cost Explorer, Savings Plans, Reserved vs On-Demand) — often underestimated. (2) Support plans (Basic/Developer/Business/Enterprise) — memorize response times. (3) Shared Responsibility Model — practice distinguishing AWS responsibility vs customer. CLF-C02 passing score: 700/1000. Study path: ACloudGuru CLF-C02 course (~10 hrs) → TutorialsDojo practice exams → schedule in 3 weeks." }
+      },
+      {
+        day: 28, tag: "PROJECT", tagColor: "#BA7517", tagBg: "#FAEEDA",
+        title: "Capstone Project: Secure AWS Environment",
+        subtitle: "Build a production-grade secure environment from scratch using everything learned.",
+        security: "This is your portfolio project. Screenshot it, document it, put it on your resume.",
+        topics: ["VPC with public/private subnets across 2 AZs", "EC2 with IMDSv2, SSM (no SSH key pairs)", "S3 with encryption + versioning + lifecycle", "CloudTrail + Config + GuardDuty + Security Hub", "WAF on ALB", "All resources tagged, IaC via CloudFormation"],
+        refs: [
+          { label: "AWS Security Reference Architecture", url: "https://docs.aws.amazon.com/prescriptive-guidance/latest/security-reference-architecture/welcome.html" },
+          { label: "AWS Samples GitHub (Security)", url: "https://github.com/aws-samples?q=security&type=&language=&sort=" },
+          { label: "AWS Startup Security Baseline", url: "https://docs.aws.amazon.com/prescriptive-guidance/latest/aws-startup-security-baseline/welcome.html" }
+        ],
+        handson: { q: "Deploy the full stack via CloudFormation. Run Checkov against your template (target: 0 HIGH findings). Run the Well-Architected Security Tool review. Verify: GuardDuty enabled, CloudTrail multi-region, no public S3 buckets, no security groups with 0.0.0.0/0 except ALB port 443. Document everything in a README.", a: "Checkov target: checkov -f template.yaml --check CKV_AWS_* → aim for 0 HIGH, < 5 MEDIUM. CloudFormation output should include: VPC ID, ALB DNS, EC2 Instance ID (no public IPs), S3 Bucket name (encrypted). Verify checks: aws s3api get-public-access-block for each bucket (all should be blocked). aws ec2 describe-security-groups → filter for 0.0.0.0/0 → should only show ALB SG on port 443. aws cloudtrail get-trail-status → IsLogging: true. GuardDuty: aws guardduty list-detectors → should return a detector ID. Document: Architecture diagram + security controls table + any open risks. This README is your portfolio artifact." }
+      },
+      {
+        day: 29, tag: "SECURITY", tagColor: "#533AB7", tagBg: "#EEEDFE",
+        title: "Blue Team Tools: Splunk/SIEM + AWS",
+        subtitle: "Forwarding AWS logs to SIEM. Writing detection rules for real-world SOC work.",
+        security: "Most SOC jobs use Splunk, QRadar, or Elastic. Knowing how to ingest AWS logs = immediate value on day 1.",
+        topics: ["AWS log sources → SIEM mapping", "Splunk Add-on for AWS (free)", "CloudTrail → Splunk index", "Detection rules in SPL (Splunk Processing Language)", "AWS Security Lake (OCSF format)", "Elastic SIEM + CloudTrail integration"],
+        refs: [
+          { label: "Splunk Add-on for AWS", url: "https://splunkbase.splunk.com/app/1876" },
+          { label: "AWS Security Lake", url: "https://docs.aws.amazon.com/security-lake/latest/userguide/what-is-security-lake.html" },
+          { label: "Elastic AWS Integration", url: "https://www.elastic.co/guide/en/integrations/current/aws.html" }
+        ],
+        handson: { q: "Set up Elastic SIEM (free: Elastic Cloud 14-day trial or self-hosted). Configure the AWS CloudTrail integration. Write a detection rule: Alert when an IAM user makes > 20 API calls in 5 minutes (reconnaissance indicator). What SPL/KQL query detects this?", a: "Elastic: Integrations → AWS → CloudTrail → Connect S3 bucket or direct SQS polling. Detection rule in KQL (Kibana): event.dataset:aws.cloudtrail AND user.name:<username> | bucket by user.name with timeframe 5m → count > 20 = alert. In Splunk SPL equivalent: index=aws_cloudtrail | bucket _time span=5m | stats count by user.name, _time | where count > 20. This is the 'credential access via rapid API enumeration' detection. Real-world threshold is tuned per environment — start high (50+) to reduce false positives, then tune down based on baseline analysis." }
+      },
+      {
+        day: 30, tag: "PROJECT", tagColor: "#BA7517", tagBg: "#FAEEDA",
+        title: "Day 30 — Review, Job Readiness & Next Steps",
+        subtitle: "Consolidate all learning. Build your cloud security portfolio. Plan your next 90 days.",
+        security: "You're now a cloud-aware blue teamer. AWS Security Specialty → CompTIA Cloud+/CySA+ → Bug Bounty on HackerOne AWS-scope programs.",
+        topics: ["Portfolio: 3 documented projects (GuardDuty pipeline, Blue team detection lab, Secure capstone)", "Resume keywords: GuardDuty, CloudTrail, Security Hub, WAF, VPC Flow Logs, IR", "Next certs: AWS SCS-C02, CompTIA CySA+, Azure SC-200 (multi-cloud)", "Communities: r/AWSCertifications, CloudSecList newsletter, AWS Security blog", "Job titles to target: Cloud Security Engineer, SOC Analyst (Cloud), Cloud IR Analyst"],
+        refs: [
+          { label: "AWS Security Blog", url: "https://aws.amazon.com/blogs/security/" },
+          { label: "CloudSecList Newsletter", url: "https://cloudseclist.com/" },
+          { label: "HackerOne AWS Scope Programs", url: "https://hackerone.com/programs?order_direction=DESC&order_field=resolved_report_count&filter=type%3Apublic&text_search=aws" }
+        ],
+        handson: { q: "Write your cloud security resume bullet points for these 3 projects you built. Each bullet should follow: Action verb + Technology + Result/Metric. Review the AWS Security Specialty exam guide — which 5 domains feel strongest and which 2 need more study?", a: "Resume bullets: (1) 'Built automated threat detection pipeline (GuardDuty → EventBridge → Lambda → SNS) reducing mean-time-to-alert for HIGH severity findings to < 2 minutes.' (2) 'Deployed secure 3-tier AWS architecture using CloudFormation (0 HIGH Checkov findings) with WAF, GuardDuty, CloudTrail multi-region, and Security Hub CIS Foundations compliance.' (3) 'Conducted AWS threat hunting using Athena queries against 30-day CloudTrail dataset, identifying 3 simulated MITRE ATT&CK TTPs (T1136, T1078, T1525) and documenting detection runbooks.' SCS-C02 domains: Threat Detection & Incident Response (34%) and Identity & Access Management (26%) are highest weighted — practice these most." }
+      }
+    ]
+  }
+];
+
+let activeFilter = 'all';
+
+const filterMap = {
+  all: () => true,
+  cloud: d => ['AWS CORE', 'CONCEPT', 'REVIEW', 'LAB'].includes(d.tag),
+  security: d => d.tag === 'SECURITY',
+  lab: d => d.tag === 'LAB',
+  project: d => d.tag === 'PROJECT'
+};
+
+function filterCards(type, btn) {
+  activeFilter = type;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTimeline();
+}
+
+function toggleCard(el) {
+  el.classList.toggle('expanded');
+}
+
+function openLink(url) {
+  window.open(url, '_blank');
+}
+
+function renderTimeline() {
+  const container = document.getElementById('timeline');
+  container.innerHTML = '';
+  const fn = filterMap[activeFilter] || (() => true);
+
+  data.forEach(phase => {
+    const filteredDays = phase.days.filter(fn);
+    if (!filteredDays.length) return;
+
+    const phLabel = document.createElement('div');
+    phLabel.className = 'phase-label';
+    phLabel.textContent = phase.phase;
+    container.appendChild(phLabel);
+
+    filteredDays.forEach((day, idx) => {
+      const isLast = idx === filteredDays.length - 1;
+      const wrapper = document.createElement('div');
+      wrapper.className = 'day-card';
+
+      const dotColor = {
+        'AWS CORE': '#3B8BD4', 'CONCEPT': '#888780', 'REVIEW': '#888780',
+        'LAB': '#1D9E75', 'SECURITY': '#9F77DD', 'PROJECT': '#EF9F27'
+      }[day.tag] || '#888780';
+
+      wrapper.innerHTML = `
+        <div class="day-badge">
+          <span class="day-num">D${day.day}</span>
+          <div class="day-dot" style="background:${dotColor}"></div>
+          ${!isLast ? '<div class="day-line"></div>' : ''}
+        </div>
+        <div class="card" onclick="this.classList.toggle('expanded')">
+          <div class="card-header">
+            <span class="card-tag" style="background:${day.tagBg};color:${day.tagColor}">${day.tag}</span>
+            <div style="flex:1">
+              <div class="card-title">${day.title}</div>
+              <div class="card-subtitle">${day.subtitle}</div>
+            </div>
+            <span class="chevron">▾</span>
+          </div>
+          <div class="card-body">
+            ${day.security ? `<div class="security-badge"><i class="ti ti-shield" aria-hidden="true"></i> Blue team angle</div><p style="font-size:12px;color:var(--color-text-secondary);margin:6px 0 12px;line-height:1.6">${day.security}</p>` : ''}
+            <div class="detail-section">
+              <div class="detail-label">Topics covered</div>
+              ${day.topics.map(t => `<div class="detail-item">${t}</div>`).join('')}
+            </div>
+            <div class="detail-section" style="margin-top:12px">
+              <div class="detail-label">Reference links</div>
+              <div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px">
+                ${day.refs.map(r => `<a class="ref-link" href="${r.url}" onclick="event.stopPropagation();openLink('${r.url}');return false;"><i class="ti ti-external-link" style="font-size:12px"></i>${r.label}</a>`).join('')}
+              </div>
+            </div>
+            <div class="detail-section" style="margin-top:12px">
+              <div class="detail-label">Hands-on task</div>
+              <div class="hands-on-block">
+                <div class="hands-on-q">🎯 Task: ${day.handson.q}</div>
+                <div style="height:8px"></div>
+                <div class="detail-label" style="font-size:10px">Answer / guide</div>
+                <div class="hands-on-a">${day.handson.a}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      container.appendChild(wrapper);
+    });
+  });
+}
+
+renderTimeline();
+</script>
